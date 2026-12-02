@@ -67,3 +67,15 @@ def test_4대보험_완납증명서는_완납증명():
     assert rule and rule["sub_type"] == "완납증명"
     rule, _, _ = classify("인원현황(4대보험)_2026-06.xlsx", "02_자료/T2_인사/인원현황", S)
     assert rule and rule["sub_type"] == "인원현황"
+
+
+def test_같은_종류_T1_서류는_구분_말로_이름이_다름():
+    """Desktop E2E(12/3): 완납증명 5건이 모두 「완납증명(완납증명서)」로 같아 국세 · 지방세 · 4대보험이 구분되지 않던 것."""
+    from material_list.assets import general_name
+    names = {}
+    for n in ("국세 완납증명서_2026.11.pdf", "지방세완납증명_2026.pdf", "4대보험 완납증명서_2026.11.pdf"):
+        rule, word, _ = classify(n, "02_자료/T1_재무·증빙/", S)
+        names[n] = general_name(rule, word, n, "T1", S["name_qualifiers"])
+    assert names["국세 완납증명서_2026.11.pdf"] == "완납증명(국세)"
+    assert names["4대보험 완납증명서_2026.11.pdf"] == "완납증명(4대보험)"
+    assert len(set(names.values())) == 3

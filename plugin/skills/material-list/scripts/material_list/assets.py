@@ -122,10 +122,16 @@ def base_name(name: str, settings: dict, sub_type: str = "") -> str:
     return squash(strip(s))
 
 
-def general_name(rule, word: str, name: str, grade: str) -> str:
-    """T1은 일반명, T2는 일반명(이름), T3 · T4는 파일 이름을 읽기 쉽게."""
-    if grade == "T1" or (grade == "T2" and rule["sub_type"] not in PERSONAL):
-        return f"{rule['sub_type']}({word})" if word and word not in rule["sub_type"] else rule["sub_type"]
+def general_name(rule, word: str, name: str, grade: str, qualifiers=()) -> str:
+    """T1은 일반명, T2는 일반명(이름), T3 · T4는 파일 이름을 읽기 쉽게.
+    T1 일반명에는 파일명 대신 구분 말(국세 · 지방세 · 4대보험 …, 설정 name_qualifiers)만 붙인다 — 같은 종류 서류가
+    여럿이면 이름이 똑같아 구분되지 않던 것(12/3 Desktop E2E: 완납증명 5건이 모두 「완납증명(완납증명서)」)."""
+    sub = rule["sub_type"]
+    if grade == "T1" or (grade == "T2" and sub not in PERSONAL):
+        tag = next((q for q in qualifiers if q in name), "")
+        if not tag and word and word not in sub and word != sub + "서":   # 「완납증명서」는 「완납증명」과 같은 말
+            tag = word
+        return f"{sub}({tag})" if tag else sub
     if grade == "T2":
         who = person_name(name)
         return f"{rule['sub_type']}({who})" if who else f"{rule['sub_type']}(이름 확인)"
@@ -173,7 +179,7 @@ def draft_rows(files: list[dict], facts: dict, owners: list[dict], settings: dic
             "asset_id": "", "_prefix": rule["prefix"], "_base": base_name(name, settings, rule["sub_type"]),
             "_modified": iso(f.get("modified")), "_sort": (iso(fact.get("ref_date")) or iso(f.get("modified")) or "0000", name),
             "_name": name,
-            "asset_name": fact.get("asset_name") or general_name(rule, word, name, grade),
+            "asset_name": fact.get("asset_name") or general_name(rule, word, name, grade, settings.get("name_qualifiers", ())),
             "file_name": name if policy["list_visible"] == "Y" else "",
             "sub_type": rule["sub_type"], "doc_type": rule["doc_type"], "grade": grade,
             "owner_dept": rule["owner_dept"], "owner_name": owner.get("owner_name", ""),
