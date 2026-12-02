@@ -86,6 +86,26 @@ def to_num(value) -> float | None:
         return None
 
 
+_KRW_UNITS = (("억", 100_000_000), ("천만", 10_000_000), ("백만", 1_000_000), ("만", 10_000), ("천", 1_000))
+
+
+def krw_words(value) -> float | None:
+    """글자 금액을 원으로: 「1.24억」 「1억 2천만」 「4,720만」 「약 8억원(부가세 포함)」. 단위 글자가 없으면 None."""
+    text = re.sub(r"\(.*?\)|[,\s원약]", "", str(value or ""))
+    if not re.search(r"[억만천]", text):
+        return None
+    total, rest = 0.0, text
+    for word, mult in _KRW_UNITS:
+        m = re.match(rf"(\d+(?:\.\d+)?){word}", rest)
+        if m:
+            total += float(m.group(1)) * mult
+            rest = rest[m.end():]
+    if rest and re.fullmatch(r"\d+", rest):
+        total += float(rest)
+        rest = ""
+    return total if total and not rest else None
+
+
 def squash(text) -> str:
     return re.sub(r"\s+", "", str(text or "")).lower()
 

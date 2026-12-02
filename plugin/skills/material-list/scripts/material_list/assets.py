@@ -38,9 +38,13 @@ def _clean_fact(fact) -> dict:
     return out
 
 
+IMAGE_EXT = (".jpg", ".jpeg", ".png", ".gif", ".heic", ".bmp", ".webp")
+
+
 def classify(name: str, folder: str, settings: dict):
     """(규칙, 맞은 말, 폴더로 찾았는지). 파일 이름으로 먼저 찾고, 없을 때만 폴더 이름으로."""
-    for by_folder, hay in ((False, squash(name)), (True, squash(folder))):
+    passes = ((False, squash(name)),) if name.lower().endswith(IMAGE_EXT) else ((False, squash(name)), (True, squash(folder)))
+    for by_folder, hay in passes:   # 사진은 폴더 이름으로 문서 종류를 붙이지 않음(12/2 가상 회사 시험: 홍보 폴더 행사 사진)
         hits = [(len(squash(word)), -i, rule, word) for i, rule in enumerate(settings["classify"]["rules"])
                 for word in rule["match"] if squash(word) and squash(word) in hay]
         if hits:   # 「교육과정개발_제안요청서」처럼 말이 여럿이면 가장 구체적인(긴) 말. 같으면 위에 있는 규칙
@@ -97,15 +101,25 @@ def person_name(name: str) -> str:
 def base_name(name: str, settings: dict, sub_type: str = "") -> str:
     """중복 판정용 이름: 괄호 안 · 판 표시(최종 · 수정 · v2 …)를 지운 이름. 고쳐 쓰는 문서는 연도 · 날짜도 판 표시로 본다."""
     dup = settings["duplicate"]
-    s = re.sub(r"\([^)]*\)|\[[^\]]*\]", "", stem(name))
     pats = list(dup["version_patterns"])
     if sub_type in dup.get("date_as_version", []):
         pats += dup.get("date_patterns", [])
-    for pat in pats:
-        s = re.sub(pat, "", s)
-    for w in sorted(dup["version_words"], key=len, reverse=True):
-        s = s.replace(w, "")
-    return squash(re.sub(r"[_\-\s.]+", "", s))
+    words = sorted(dup["version_words"], key=len, reverse=True)
+
+    def strip(text: str) -> str:
+        for pat in pats:
+            text = re.sub(pat, "", text)
+        for w in words:
+            text = text.replace(w, "")
+        return re.sub(r"[_\-\s.~·,]+", "", text)
+
+    # 괄호는 판 표시일 때만 지운다(「(1)」 「(최종)」 「(2025)」). 「실적증명서(충남일자리경제진흥원)」처럼
+    # 발주처 · 사람 이름이 든 괄호는 남긴다 — 다 지우면 다른 기관의 증명서가 한 문서의 판으로 묶임(12/2 가상 회사 시험)
+    s = re.sub(r"\(\d{1,2}\)", "", stem(name))           # 「(1)」 「(2)」는 늘 복사본 번호
+    keep = sub_type in dup.get("paren_is_identity", [])
+    s = re.sub(r"\(([^)]*)\)|\[([^\]]*)\]",
+               lambda m: f"_{m.group(1) or m.group(2)}_" if keep and strip(m.group(1) or m.group(2) or "") else "", s)
+    return squash(strip(s))
 
 
 def general_name(rule, word: str, name: str, grade: str) -> str:

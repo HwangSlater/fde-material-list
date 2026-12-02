@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from .common import squash, to_num, ym
+from .common import krw_words, squash, to_num, ym
 
 FIELDS = ["perf_id", "client", "client_type", "project_name", "project_type", "scope_tags", "start_ym", "end_ym",
           "amount_krw", "vat_included", "headcount", "hours", "outcome", "cert_asset_id", "value_source",
@@ -47,9 +47,16 @@ def _period(row, found) -> tuple[str, str, str]:
     """(시작, 종료, 메모)."""
     get = lambda f: row[found[f][0]] if f in found and found[f][0] < len(row) else None
     if "period" in found and get("period"):
-        parts = [ym(p) for p in re.split(r"~|–|-(?=\s*\d{4})|부터|까지", str(get("period"))) if ym(p)]
+        pieces = re.split(r"~|–|-(?=\s*\d{4})|부터|까지", str(get("period")))
+        parts = [ym(p) for p in pieces if ym(p)]
         if parts:
-            return parts[0], parts[-1], ""
+            end = parts[-1]
+            # 「2025-03 ~ 08월」처럼 끝이 월만이면 시작 연도를 붙인다(월이 작으면 다음 해)
+            tail = re.fullmatch(r"\s*(\d{1,2})\s*월?\s*", pieces[-1]) if len(pieces) > 1 else None
+            if tail and len(parts) == 1 and len(parts[0]) == 7 and 1 <= int(tail.group(1)) <= 12:
+                y, m0, m1 = int(parts[0][:4]), int(parts[0][5:]), int(tail.group(1))
+                end = f"{y + (1 if m1 < m0 else 0)}-{m1:02d}"
+            return parts[0], end, ""
     start, end = ym(get("start")), ym(get("end"))
     if start or end:
         return start or end, end or start, ""
@@ -76,6 +83,11 @@ def read_sheets(sheets: dict[str, list[tuple]], settings: dict, source: str) -> 
             name, client, amount = get("project_name"), get("client"), to_num(get("amount"))
             if not name or (amount is None and not client):
                 continue      # 빈 줄 · 꼬리말
+            if any(squash(c).startswith(w) for c in row if c is not None for w in ("소계", "합계", "총계", "누계")):
+                continue      # 소계 · 합계 줄은 실적이 아님(12/2 가상 회사 시험)
+            words = krw_words(get("amount")) if amount is None else None
+            if words is not None:
+                amount = words / mult   # 「1.24억」처럼 단위가 글자에 있으면 머리줄 단위와 상관없이 원
             start, end, pnote = _period(row, found)
             seq[code] = seq.get(code, 0) + 1
             notes = [n for n in (pnote, str(get("note") or "").strip()) if n]
