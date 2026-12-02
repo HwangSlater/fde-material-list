@@ -1,0 +1,636 @@
+{
+  "_설명": "자료정리문서 기준값(기준 B). 운영에서는 드라이브 「설정」 시트가 이 파일보다 우선한다. 근거는 docs/설계/Skill-B-자료정리문서.md.",
+  "sheet": {
+    "file_name": "01_자료정리문서",
+    "tabs": {
+      "assets": "자료 목록",
+      "owners": "담당자",
+      "company": "회사 현황",
+      "perfs": "실적 Master",
+      "guide": "안내",
+      "fields": "칸 설명"
+    }
+  },
+  "grade_policy": {
+    "_설명": "등급별 파일명 노출 · LLM 입력 · 목록에 적는 위치(기준 B-3, B-5). llm_input은 설정 시트 llm_input_policy로 바꾼다",
+    "T1": {
+      "list_visible": "N",
+      "llm_input": "값만",
+      "location": "folder"
+    },
+    "T2": {
+      "list_visible": "N",
+      "llm_input": "허용",
+      "location": "folder"
+    },
+    "T3": {
+      "list_visible": "Y",
+      "llm_input": "허용",
+      "location": "link"
+    },
+    "T4": {
+      "list_visible": "Y",
+      "llm_input": "허용",
+      "location": "link"
+    }
+  },
+  "lead_time_days": {
+    "_설명": "수급 경로별 기본 소요일(기준 B-6). null은 모름. 세부 유형별 값이 있으면 그것을 쓴다. 규칙 · 기본 행에 lead가 있으면 그 값(null = 모름)을 쓴다",
+    "보유": 0,
+    "보유(로컬)": 1,
+    "내부 발급": 1,
+    "외부 발급": 7,
+    "신규 작성": null,
+    "by_sub_type": {
+      "보증보험": 1,
+      "완납증명": 1,
+      "인감": 1,
+      "등기부": 1
+    }
+  },
+  "exclude": {
+    "_설명": "목록에 올리지 않고 읽지도 않는 파일(기준 B-2). 이름에 이 말이 들어가면 뺀다",
+    "name_contains": [
+      "투자계약"
+    ]
+  },
+  "classify": {
+    "_설명": "파일 이름 · 폴더로 자료를 나누는 규칙. 위에서부터 처음 맞는 규칙을 쓴다. 맞는 규칙이 없으면 Claude가 채울 칸으로 남긴다",
+    "rules": [
+      {
+        "match": [
+          "실적증명"
+        ],
+        "prefix": "PERF",
+        "sub_type": "실적증명서",
+        "doc_type": "D1",
+        "grade": "T3",
+        "owner_dept": "경영지원팀",
+        "route": "외부 발급",
+        "cycle": "건별"
+      },
+      {
+        "match": [
+          "신용평가"
+        ],
+        "prefix": "CERT",
+        "sub_type": "확인서",
+        "doc_type": "D1",
+        "grade": "T1",
+        "owner_dept": "경영지원팀",
+        "route": "외부 발급",
+        "cycle": "연 1회",
+        "lead": null
+      },
+      {
+        "match": [
+          "재무제표",
+          "매출",
+          "손익",
+          "재무"
+        ],
+        "prefix": "CO",
+        "sub_type": "재무",
+        "doc_type": "D1",
+        "grade": "T1",
+        "owner_dept": "경영지원팀",
+        "route": "외부 발급",
+        "cycle": "연 1회"
+      },
+      {
+        "match": [
+          "사업자등록"
+        ],
+        "prefix": "CO",
+        "sub_type": "등록증",
+        "doc_type": "D1",
+        "grade": "T3",
+        "owner_dept": "경영지원팀",
+        "route": "보유",
+        "cycle": "수시"
+      },
+      {
+        "match": [
+          "등기부"
+        ],
+        "prefix": "CO",
+        "sub_type": "등기부",
+        "doc_type": "D1",
+        "grade": "T3",
+        "owner_dept": "경영지원팀",
+        "route": "외부 발급",
+        "cycle": "건별"
+      },
+      {
+        "match": [
+          "완납"
+        ],
+        "prefix": "CO",
+        "sub_type": "완납증명",
+        "doc_type": "D1",
+        "grade": "T1",
+        "owner_dept": "경영지원팀",
+        "route": "외부 발급",
+        "cycle": "건별"
+      },
+      {
+        "match": [
+          "인감"
+        ],
+        "prefix": "CO",
+        "sub_type": "인감",
+        "doc_type": "D1",
+        "grade": "T1",
+        "owner_dept": "경영지원팀",
+        "route": "외부 발급",
+        "cycle": "건별"
+      },
+      {
+        "match": [
+          "보증보험"
+        ],
+        "prefix": "BOND",
+        "sub_type": "보증보험",
+        "doc_type": "D4",
+        "grade": "T3",
+        "owner_dept": "경영지원팀",
+        "route": "외부 발급",
+        "cycle": "건별"
+      },
+      {
+        "match": [
+          "재직증명"
+        ],
+        "prefix": "HR",
+        "sub_type": "재직증명서",
+        "doc_type": "D1",
+        "grade": "T2",
+        "owner_dept": "경영지원팀",
+        "route": "내부 발급",
+        "cycle": "건별"
+      },
+      {
+        "match": [
+          "4대보험",
+          "가입자"
+        ],
+        "prefix": "HR",
+        "sub_type": "인원현황",
+        "doc_type": "D2",
+        "grade": "T2",
+        "owner_dept": "경영지원팀",
+        "route": "내부 발급",
+        "cycle": "월 1회"
+      },
+      {
+        "match": [
+          "이력서"
+        ],
+        "prefix": "HR",
+        "sub_type": "이력서",
+        "doc_type": "D1",
+        "grade": "T2",
+        "owner_dept": "경영지원팀",
+        "route": "보유",
+        "cycle": "수시"
+      },
+      {
+        "match": [
+          "강사프로필",
+          "강사 프로필",
+          "프로필"
+        ],
+        "prefix": "HR",
+        "sub_type": "강사프로필",
+        "doc_type": "D1",
+        "grade": "T2",
+        "owner_dept": "경영지원팀",
+        "route": "보유",
+        "cycle": "수시"
+      },
+      {
+        "match": [
+          "인정서"
+        ],
+        "prefix": "CERT",
+        "sub_type": "인정서",
+        "doc_type": "D1",
+        "grade": "T3",
+        "owner_dept": "경영지원팀",
+        "route": "보유",
+        "cycle": "연 1회"
+      },
+      {
+        "match": [
+          "상장",
+          "수상"
+        ],
+        "prefix": "CERT",
+        "sub_type": "상장",
+        "doc_type": "D1",
+        "grade": "T3",
+        "owner_dept": "경영지원팀",
+        "route": "보유",
+        "cycle": "수시"
+      },
+      {
+        "match": [
+          "확인서"
+        ],
+        "prefix": "CERT",
+        "sub_type": "확인서",
+        "doc_type": "D1",
+        "grade": "T3",
+        "owner_dept": "경영지원팀",
+        "route": "보유",
+        "cycle": "연 1회"
+      },
+      {
+        "match": [
+          "인증서"
+        ],
+        "prefix": "CERT",
+        "sub_type": "인증서",
+        "doc_type": "D1",
+        "grade": "T3",
+        "owner_dept": "경영지원팀",
+        "route": "보유",
+        "cycle": "연 1회"
+      },
+      {
+        "match": [
+          "커리큘럼",
+          "교육과정",
+          "강의계획"
+        ],
+        "prefix": "CUR",
+        "sub_type": "커리큘럼",
+        "doc_type": "D3",
+        "grade": "T3",
+        "owner_dept": "교육기획팀",
+        "route": "보유",
+        "cycle": "수시"
+      },
+      {
+        "match": [
+          "수행실적",
+          "실적목록",
+          "실적 정리",
+          "실적_정리"
+        ],
+        "prefix": "CO",
+        "sub_type": "실적목록",
+        "doc_type": "D2",
+        "grade": "T3",
+        "owner_dept": "경영지원팀",
+        "route": "보유",
+        "cycle": "건별"
+      },
+      {
+        "match": [
+          "회사소개",
+          "회사 소개",
+          "브로슈어"
+        ],
+        "prefix": "CO",
+        "sub_type": "회사소개",
+        "doc_type": "D3",
+        "grade": "T4",
+        "owner_dept": "사업운영팀",
+        "route": "보유",
+        "cycle": "연 1회"
+      },
+      {
+        "match": [
+          "결과통보",
+          "결과 통보"
+        ],
+        "prefix": "RES",
+        "sub_type": "결과통보",
+        "doc_type": "D3",
+        "grade": "T3",
+        "owner_dept": "사업운영팀",
+        "route": "보유",
+        "cycle": "건별"
+      },
+      {
+        "match": [
+          "평가의견",
+          "평가 의견",
+          "심사의견"
+        ],
+        "prefix": "RES",
+        "sub_type": "평가의견",
+        "doc_type": "D3",
+        "grade": "T3",
+        "owner_dept": "사업운영팀",
+        "route": "보유",
+        "cycle": "건별"
+      },
+      {
+        "match": [
+          "사업이해",
+          "사업 이해",
+          "작성참고"
+        ],
+        "prefix": "PROP",
+        "sub_type": "작성참고",
+        "doc_type": "D3",
+        "grade": "T3",
+        "owner_dept": "사업운영팀",
+        "route": "보유",
+        "cycle": "건별"
+      },
+      {
+        "match": [
+          "제안서"
+        ],
+        "prefix": "PROP",
+        "sub_type": "제안서",
+        "doc_type": "D3",
+        "grade": "T3",
+        "owner_dept": "사업운영팀",
+        "route": "보유",
+        "cycle": "건별"
+      },
+      {
+        "match": [
+          "입찰공고",
+          "공고문",
+          "제안요청서",
+          "제출서식",
+          "과업지시서",
+          "RFP"
+        ],
+        "prefix": "RFP",
+        "sub_type": "공고원문",
+        "doc_type": "D4",
+        "grade": "T4",
+        "owner_dept": "사업운영팀",
+        "route": "보유",
+        "cycle": "건별"
+      }
+    ]
+  },
+  "duplicate": {
+    "_설명": "중복 후보(기준 B-5): 같은 파일명 / 같은 세부 유형+담당자+기준일 / 이름이 이 말들만 다른 경우. set_sub_types는 한 번에 여러 문서가 같이 오는 묶음이라 ②(같은 기준일)로는 묶지 않는다",
+    "version_words": [
+      "최종",
+      "수정",
+      "수정본",
+      "final",
+      "Final",
+      "FINAL",
+      "완료",
+      "확정",
+      "최신",
+      "new",
+      "복사본",
+      "사본",
+      "copy"
+    ],
+    "version_patterns": [
+      "v\\d+",
+      "ver\\d+",
+      "\\(\\d+\\)",
+      "_\\d+$",
+      "수정\\d+",
+      "rev\\d+"
+    ],
+    "set_sub_types": [
+      "공고원문",
+      "결과통보",
+      "평가의견"
+    ]
+  },
+  "perf": {
+    "_설명": "실적 엑셀 읽기. 시트마다 머리줄을 찾아 열 이름 후보로 맞춘다(시트 모양이 달라도 됨)",
+    "columns": {
+      "client": [
+        "고객사",
+        "발주기관",
+        "발주처",
+        "대학",
+        "기관",
+        "고객"
+      ],
+      "project_name": [
+        "사업명",
+        "과업명",
+        "프로그램",
+        "과정명",
+        "용역명",
+        "교육명"
+      ],
+      "period": [
+        "기간",
+        "수행기간",
+        "수행 기간"
+      ],
+      "start": [
+        "시작",
+        "시작월",
+        "착수"
+      ],
+      "end": [
+        "종료",
+        "종료월",
+        "완료"
+      ],
+      "year": [
+        "연도",
+        "년도"
+      ],
+      "amount": [
+        "금액(원)",
+        "계약금액(원)",
+        "금액(천원)",
+        "금액(만원)",
+        "계약금액",
+        "금액",
+        "사업비"
+      ],
+      "headcount": [
+        "인원",
+        "수강인원",
+        "교육인원",
+        "수료인원"
+      ],
+      "hours": [
+        "시간",
+        "교육시간",
+        "총시간"
+      ],
+      "note": [
+        "비고",
+        "메모",
+        "담당"
+      ]
+    },
+    "unit_words": {
+      "천원": 1000,
+      "만원": 10000,
+      "백만원": 1000000,
+      "억원": 100000000,
+      "원": 1
+    },
+    "sheet_client_type": {
+      "기업": "기업",
+      "공공": "공공",
+      "대학": "대학"
+    },
+    "outlier_below_krw": 1000000,
+    "dup_amount_gap": 0.1
+  },
+  "company": {
+    "_설명": "회사 현황 칸(기준 A-1 · B-4 시트 3). 공고 추천이 key로 읽는다. cert가 있으면 그 이름이 든 자료 목록 행의 유효기간으로 값과 상태를 정한다",
+    "keys": [
+      {
+        "key": "sanction",
+        "label": "부정당업자 제재",
+        "values": "없음 / 제재 중 / 미확인"
+      },
+      {
+        "key": "direct_production",
+        "label": "직접생산 확인",
+        "values": "보유 / 미보유 / 미확인"
+      },
+      {
+        "key": "sw_biz",
+        "label": "소프트웨어사업자 신고",
+        "values": "보유 / 미보유 / 미확인"
+      },
+      {
+        "key": "biz_codes",
+        "label": "보유 업종(코드)",
+        "values": "쉼표로 · 미확인"
+      },
+      {
+        "key": "credit_grade",
+        "label": "신용평가등급",
+        "values": "예: BB0 · 미확인(T1: 담당자가 직접 적음)"
+      },
+      {
+        "key": "hq_region",
+        "label": "본사 소재지(시 · 도)",
+        "values": "예: 서울특별시 · 미확인"
+      },
+      {
+        "key": "org_type",
+        "label": "기관 유형",
+        "values": "기업 / 대학 / 공공기관 / 연구기관 / 비영리법인 / 지자체"
+      },
+      {
+        "key": "sme",
+        "label": "중소기업 · 소상공인 해당",
+        "values": "중소기업 / 소상공인 / 아님 / 미확인"
+      },
+      {
+        "key": "employees",
+        "label": "임직원 수",
+        "values": "숫자"
+      },
+      {
+        "key": "iso9001",
+        "label": "ISO 9001",
+        "cert": "ISO 9001"
+      },
+      {
+        "key": "venture",
+        "label": "벤처기업",
+        "cert": "벤처"
+      },
+      {
+        "key": "research_lab",
+        "label": "기업부설연구소",
+        "cert": "연구소"
+      }
+    ]
+  },
+  "standard_assets": {
+    "_설명": "입찰마다 내는 서류(기준 B-6 데모 공고 제출 서류). 드라이브에 파일이 없어도 행을 둔다. 이름이 같은 행이 있으면 더하지 않는다",
+    "rows": [
+      {
+        "prefix": "CERT",
+        "asset_name": "신용평가등급 확인서",
+        "sub_type": "확인서",
+        "doc_type": "D1",
+        "grade": "T1",
+        "owner_dept": "경영지원팀",
+        "supply_route": "외부 발급",
+        "update_cycle": "연 1회",
+        "lead": null
+      },
+      {
+        "prefix": "CO",
+        "asset_name": "사업자등록증",
+        "sub_type": "등록증",
+        "doc_type": "D1",
+        "grade": "T3",
+        "owner_dept": "경영지원팀",
+        "supply_route": "보유",
+        "update_cycle": "수시"
+      },
+      {
+        "prefix": "CO",
+        "asset_name": "법인등기부등본",
+        "sub_type": "등기부",
+        "doc_type": "D1",
+        "grade": "T3",
+        "owner_dept": "경영지원팀",
+        "supply_route": "외부 발급",
+        "update_cycle": "건별"
+      },
+      {
+        "prefix": "CO",
+        "asset_name": "국세 · 지방세 완납증명서",
+        "sub_type": "완납증명",
+        "doc_type": "D1",
+        "grade": "T1",
+        "owner_dept": "경영지원팀",
+        "supply_route": "외부 발급",
+        "update_cycle": "건별"
+      },
+      {
+        "prefix": "CO",
+        "asset_name": "인감증명서 · 사용인감계",
+        "sub_type": "인감",
+        "doc_type": "D1",
+        "grade": "T1",
+        "owner_dept": "경영지원팀",
+        "supply_route": "외부 발급",
+        "update_cycle": "건별"
+      },
+      {
+        "prefix": "HR",
+        "asset_name": "재직증명서(입찰참가대리인)",
+        "sub_type": "재직증명서",
+        "doc_type": "D1",
+        "grade": "T2",
+        "owner_dept": "경영지원팀",
+        "supply_route": "내부 발급",
+        "update_cycle": "건별"
+      },
+      {
+        "prefix": "BOND",
+        "asset_name": "이행(입찰)보증보험증권",
+        "sub_type": "보증보험",
+        "doc_type": "D4",
+        "grade": "T3",
+        "owner_dept": "경영지원팀",
+        "supply_route": "외부 발급",
+        "update_cycle": "건별"
+      },
+      {
+        "prefix": "FORM",
+        "asset_name": "입찰참가신청서 · 서약서 · 가격입찰서",
+        "sub_type": "서식",
+        "doc_type": "D4",
+        "grade": "T4",
+        "owner_dept": "사업운영팀",
+        "supply_route": "신규 작성",
+        "update_cycle": "건별"
+      }
+    ]
+  }
+}

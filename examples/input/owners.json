@@ -1,0 +1,17 @@
+[
+ {
+  "owner_dept": "사업운영팀",
+  "owner_name": "가상하늘",
+  "chat_email": "sky@example.com"
+ },
+ {
+  "owner_dept": "경영지원팀",
+  "owner_name": "가상은재",
+  "chat_email": "ej@example.com"
+ },
+ {
+  "owner_dept": "교육기획팀",
+  "owner_name": "가상가람",
+  "chat_email": "gr@example.com"
+ }
+]

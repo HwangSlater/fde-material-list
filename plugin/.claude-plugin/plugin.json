@@ -1,0 +1,6 @@
+{
+  "name": "material-list",
+  "version": "0.1.0",
+  "description": "자료정리문서(Skill B): 드라이브 파일 목록으로 회사 자료 원장(자료 목록 · 담당자 · 회사 현황 · 실적 Master)을 만들고 다시 만들 때 사람이 적은 값을 지킴. 팀 커밋먼트.",
+  "author": { "name": "팀 커밋먼트" }
+}

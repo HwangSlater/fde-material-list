@@ -1,0 +1,88 @@
+"""자료정리문서 공통: 설정 읽기, 날짜 · 금액 · 이름 다루기."""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from datetime import date, datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+UNKNOWN = "미확인"
+
+
+def read_json(path: Path, default=None):
+    """깨진 JSON은 어느 줄인지 알리고 멈춘다(오류 기록을 쏟지 않음)."""
+    if not path.exists():
+        if default is not None:
+            return default
+        raise SystemExit(f"파일이 없습니다: {path.name}")
+    try:
+        return json.loads(path.read_text(encoding="utf-8-sig"))
+    except json.JSONDecodeError as e:
+        raise SystemExit(f"{path.name} 파일 {e.lineno}줄 {e.colno}칸이 깨졌습니다: {e.msg}") from None
+
+
+def load_settings(path: Path | None = None) -> dict:
+    base = read_json(ROOT / "config" / "settings.default.json")
+    if path:
+        over = read_json(path)
+        for k, v in over.items():
+            base[k] = {**base[k], **v} if isinstance(v, dict) and isinstance(base.get(k), dict) else v
+    return base
+
+
+def row_key(path: str) -> str:
+    """파일 위치로 만든 행 열쇠. 파일명을 숨기는 T1 · T2도 다시 돌릴 때 같은 행을 찾게 한다(이름은 드러나지 않음)."""
+    return "k" + hashlib.sha1(path.strip().lower().encode("utf-8")).hexdigest()[:10]
+
+
+def parse_date(value) -> date | None:
+    """「2026-05-14」 「2026.5.14」 「2026년 5월 14일」 「2026-11」(1일로) 「20260514」. 못 읽으면 None."""
+    if isinstance(value, datetime):
+        return value.date()
+    if isinstance(value, date):
+        return value
+    text = str(value or "").strip()
+    m = re.match(r"(\d{4})\D+(\d{1,2})(?:\D+(\d{1,2}))?", text) or re.fullmatch(r"(\d{4})(\d{2})(\d{2})?", text)
+    if not m:
+        return None
+    try:
+        return date(int(m.group(1)), int(m.group(2)), int(m.group(3) or 1))
+    except ValueError:
+        return None
+
+
+def iso(value) -> str:
+    d = parse_date(value)
+    return d.isoformat() if d else ""
+
+
+def ym(value) -> str:
+    """「2023-11」 「2023.11」 「2023년 11월」 → 「2023-11」. 연도만이면 그대로 4자리."""
+    text = str(value or "").strip()
+    m = re.match(r"(\d{4})\D+(\d{1,2})", text)
+    if m and 1 <= int(m.group(2)) <= 12:
+        return f"{m.group(1)}-{int(m.group(2)):02d}"
+    m = re.fullmatch(r"(\d{4})(?:\.0)?", text)
+    return m.group(1) if m else ""
+
+
+def to_num(value) -> float | None:
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        return float(value)
+    text = re.sub(r"[,\s원]", "", str(value or ""))
+    try:
+        return float(text) if text else None
+    except ValueError:
+        return None
+
+
+def squash(text) -> str:
+    return re.sub(r"\s+", "", str(text or "")).lower()
+
+
+def stem(name: str) -> str:
+    return re.sub(r"\.[A-Za-z0-9]{2,5}$", "", str(name or "").strip())

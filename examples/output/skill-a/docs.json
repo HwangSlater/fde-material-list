@@ -1,0 +1,173 @@
+[
+ {
+  "asset_id": "BOND-001",
+  "asset_name": "이행(입찰)보증보험증권",
+  "sub_type": "보증보험",
+  "supply_route": "외부 발급",
+  "ref_date": null,
+  "valid_until": null,
+  "lead_time_days": 1
+ },
+ {
+  "asset_id": "CERT-001",
+  "asset_name": "ISO9001 인증서",
+  "sub_type": "인증서",
+  "supply_route": "보유",
+  "ref_date": "2023-05-15",
+  "valid_until": "2026-05-14",
+  "lead_time_days": 0
+ },
+ {
+  "asset_id": "CERT-002",
+  "asset_name": "벤처기업확인서",
+  "sub_type": "확인서",
+  "supply_route": "보유",
+  "ref_date": "2025-09-22",
+  "valid_until": "2028-09-21",
+  "lead_time_days": 0
+ },
+ {
+  "asset_id": "CERT-003",
+  "asset_name": "확인서(신용평가)",
+  "sub_type": "확인서",
+  "supply_route": "외부 발급",
+  "ref_date": null,
+  "valid_until": null,
+  "lead_time_days": null
+ },
+ {
+  "asset_id": "CO-001",
+  "asset_name": "회사소개서 2025",
+  "sub_type": "회사소개",
+  "supply_route": "보유",
+  "ref_date": null,
+  "valid_until": null,
+  "lead_time_days": 0
+ },
+ {
+  "asset_id": "CO-002",
+  "asset_name": "국세 · 지방세 완납증명서",
+  "sub_type": "완납증명",
+  "supply_route": "외부 발급",
+  "ref_date": null,
+  "valid_until": null,
+  "lead_time_days": 1
+ },
+ {
+  "asset_id": "CO-003",
+  "asset_name": "법인등기부등본",
+  "sub_type": "등기부",
+  "supply_route": "외부 발급",
+  "ref_date": null,
+  "valid_until": null,
+  "lead_time_days": 1
+ },
+ {
+  "asset_id": "CO-004",
+  "asset_name": "사업자등록증",
+  "sub_type": "등록증",
+  "supply_route": "보유",
+  "ref_date": null,
+  "valid_until": null,
+  "lead_time_days": 0
+ },
+ {
+  "asset_id": "CO-005",
+  "asset_name": "인감증명서 · 사용인감계",
+  "sub_type": "인감",
+  "supply_route": "외부 발급",
+  "ref_date": null,
+  "valid_until": null,
+  "lead_time_days": 1
+ },
+ {
+  "asset_id": "CUR-003",
+  "asset_name": "커리큘럼(교육기획팀 전달)",
+  "sub_type": "커리큘럼",
+  "supply_route": "보유",
+  "ref_date": "2026-11-28",
+  "valid_until": null,
+  "lead_time_days": 0
+ },
+ {
+  "asset_id": "CUR-004",
+  "asset_name": "커리큘럼 v4",
+  "sub_type": "커리큘럼",
+  "supply_route": "보유",
+  "ref_date": null,
+  "valid_until": null,
+  "lead_time_days": 0
+ },
+ {
+  "asset_id": "FORM-001",
+  "asset_name": "입찰참가신청서 · 서약서 · 가격입찰서",
+  "sub_type": "서식",
+  "supply_route": "신규 작성",
+  "ref_date": null,
+  "valid_until": null,
+  "lead_time_days": null
+ },
+ {
+  "asset_id": "HR-001",
+  "asset_name": "인원현황(4대보험)",
+  "sub_type": "인원현황",
+  "supply_route": "내부 발급",
+  "ref_date": null,
+  "valid_until": null,
+  "lead_time_days": 1
+ },
+ {
+  "asset_id": "HR-002",
+  "asset_name": "이력서(가상인물)",
+  "sub_type": "이력서",
+  "supply_route": "보유",
+  "ref_date": null,
+  "valid_until": null,
+  "lead_time_days": 0
+ },
+ {
+  "asset_id": "HR-003",
+  "asset_name": "재직증명서(입찰참가대리인)",
+  "sub_type": "재직증명서",
+  "supply_route": "내부 발급",
+  "ref_date": null,
+  "valid_until": null,
+  "lead_time_days": 1
+ },
+ {
+  "asset_id": "PERF-001",
+  "asset_name": "가상기업B 실적증명서",
+  "sub_type": "실적증명서",
+  "supply_route": "외부 발급",
+  "ref_date": null,
+  "valid_until": null,
+  "lead_time_days": 7
+ },
+ {
+  "asset_id": "PROP-001",
+  "asset_name": "대학C 역량강화 제안서 최종",
+  "sub_type": "제안서",
+  "supply_route": "보유",
+  "ref_date": null,
+  "valid_until": null,
+  "lead_time_days": 0
+ },
+ {
+  "asset_id": "RFP-001",
+  "asset_name": "입찰공고문",
+  "sub_type": "공고원문",
+  "supply_route": "보유",
+  "ref_date": "2026-10-12",
+  "valid_until": null,
+  "lead_time_days": 0
+ },
+ {
+  "asset_id": "RFP-002",
+  "asset_name": "제안요청서",
+  "sub_type": "공고원문",
+  "supply_route": "보유",
+  "ref_date": "2026-10-12",
+  "valid_until": null,
+  "lead_time_days": 0
+ }
+]

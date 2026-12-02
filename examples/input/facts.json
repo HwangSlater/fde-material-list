@@ -1,0 +1,38 @@
+{
+ "assets": {
+  "회사자료/커리큘럼/커리큘럼(교육기획팀 전달).hwpx": {
+   "ref_date": "2026-11-28"
+  },
+  "회사자료/인증_수상/ISO9001_인증서.pdf": {
+   "ref_date": "2023-05-15",
+   "valid_until": "2026-05-14"
+  },
+  "회사자료/인증_수상/벤처기업확인서.pdf": {
+   "ref_date": "2025-09-22",
+   "valid_until": "2028-09-21"
+  },
+  "예시공고/입찰공고문.hwp": {
+   "ref_date": "2026-10-12"
+  },
+  "예시공고/제안요청서.hwpx": {
+   "ref_date": "2026-10-12"
+  }
+ },
+ "company": {
+  "employees": [
+   {
+    "value": "42",
+    "source_asset_id": "CO-001"
+   },
+   {
+    "value": "39",
+    "source_asset_id": "PROP-001"
+   }
+  ],
+  "org_type": {
+   "value": "기업",
+   "status": "확인",
+   "source_asset_id": "CO-001"
+  }
+ }
+}

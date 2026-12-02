@@ -1,0 +1,72 @@
+[
+ {
+  "perf_id": "C01",
+  "client": "가상기업 B",
+  "client_type": "기업",
+  "project_name": "임직원 AI 과정",
+  "project_type": "",
+  "start_ym": "2022-11",
+  "end_ym": "2023-08",
+  "amount_krw": 65000000,
+  "note": "실적증명 있음",
+  "cert_asset_id": "PERF-001",
+  "value_source": "증명서",
+  "conflict_note": "시작 엑셀 2023-11 · 증명서 2022-11; 종료 엑셀 2024-08 · 증명서 2023-08 → 증명서 값을 씀. 담당자 확인"
+ },
+ {
+  "perf_id": "C02",
+  "client": "가상협회 F",
+  "client_type": "기업",
+  "project_name": "재직자 데이터 교육",
+  "project_type": "",
+  "start_ym": "2025-11",
+  "end_ym": "2025-11",
+  "amount_krw": 24000000,
+  "note": "",
+  "cert_asset_id": "",
+  "value_source": "엑셀",
+  "conflict_note": ""
+ },
+ {
+  "perf_id": "G01",
+  "client": "가상기관 E",
+  "client_type": "공공",
+  "project_name": "데이터 실무 과정",
+  "project_type": "",
+  "start_ym": "2022-05",
+  "end_ym": "2022-12",
+  "amount_krw": 185000,
+  "note": "사업운영; 금액 185,000원이 너무 작음(단위 실수?) — 담당자 확인",
+  "cert_asset_id": "",
+  "value_source": "엑셀",
+  "conflict_note": ""
+ },
+ {
+  "perf_id": "G02",
+  "client": "가상협회 F",
+  "client_type": "공공",
+  "project_name": "재직자 데이터 교육 위탁",
+  "project_type": "",
+  "start_ym": "2025-11",
+  "end_ym": "2025-11",
+  "amount_krw": 26400000,
+  "note": "사업운영; C02와 같은 실적 후보(1건으로 셈)",
+  "cert_asset_id": "",
+  "value_source": "엑셀",
+  "conflict_note": ""
+ },
+ {
+  "perf_id": "U01",
+  "client": "가상대학교",
+  "client_type": "대학",
+  "project_name": "SW 해커톤",
+  "project_type": "",
+  "start_ym": "2025-01",
+  "end_ym": "2025-12",
+  "amount_krw": 14500000,
+  "note": "기간이 연도만 있어 1~12월로 둠; 금액 단위 금액(천원) → 원으로 바꿈",
+  "cert_asset_id": "",
+  "value_source": "엑셀",
+  "conflict_note": ""
+ }
+]

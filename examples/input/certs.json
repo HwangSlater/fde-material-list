@@ -1,0 +1,10 @@
+[
+ {
+  "asset_id": "PERF-001",
+  "client": "가상기업 B",
+  "start_ym": "2022-11",
+  "end_ym": "2023-08",
+  "amount_krw": 65000000,
+  "headcount": 210
+ }
+]
