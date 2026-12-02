@@ -19,7 +19,7 @@ HUMAN = {"asset_name", "sub_type", "doc_type", "grade", "owner_dept", "owner_nam
          "valid_until", "is_latest", "supersedes", "update_cycle", "supply_route", "lead_time_days", "location"}
 AUTO_MARK = " [확인] "          # 메모에서 프로그램이 붙이는 부분의 시작. 그 앞은 사람이 쓴 메모
 HANGUL_NAME = re.compile(r"^[가-힣]{2,4}$")
-PERSONAL = {"이력서", "강사프로필", "재직증명서"}    # 일반명 뒤에 사람 이름을 붙이는 세부 유형(B-5)
+PERSONAL = {"이력서", "재직증명서"}    # 일반명 뒤에 사람 이름을 붙이는 세부 유형(B-5)
 NOT_NAME = {"이력서", "최종", "수정", "수정본", "강사", "프로필", "강사프로필", "투입후보", "후보", "경력", "자기소개", "사본"}
 
 
@@ -39,17 +39,52 @@ def _clean_fact(fact) -> dict:
 
 
 def classify(name: str, folder: str, settings: dict):
-    """처음 맞는 규칙과 맞은 말. 파일 이름으로 먼저 찾고, 없을 때만 폴더 이름으로(「인증_수상」 폴더의 인증서가 「상장」이 되지 않게)."""
-    for hay in (squash(name), squash(folder)):
-        for rule in settings["classify"]["rules"]:
-            for word in rule["match"]:
-                if squash(word) in hay:
-                    return rule, word
-    return None, ""
+    """(규칙, 맞은 말, 폴더로 찾았는지). 파일 이름으로 먼저 찾고, 없을 때만 폴더 이름으로."""
+    for by_folder, hay in ((False, squash(name)), (True, squash(folder))):
+        hits = [(len(squash(word)), -i, rule, word) for i, rule in enumerate(settings["classify"]["rules"])
+                for word in rule["match"] if squash(word) and squash(word) in hay]
+        if hits:   # 「교육과정개발_제안요청서」처럼 말이 여럿이면 가장 구체적인(긴) 말. 같으면 위에 있는 규칙
+            _, _, rule, word = max(hits, key=lambda h: (h[0], h[1]))
+            return rule, word, by_folder
+    return None, "", False
+
+
+GRADES = ("T1", "T2", "T3", "T4")                       # 앞일수록 엄격
+FOLDER_GRADE = re.compile(r"(?:^|/)(T[1-4])[_\s-]")
+
+
+def folder_grade(folder: str) -> str:
+    """폴더 이름의 등급(02_자료/T1_증빙 → T1). 가장 엄격한 것."""
+    found = FOLDER_GRADE.findall("/" + folder)
+    return min(found, key=GRADES.index) if found else ""
+
+
+def stricter(a: str, b: str) -> str:
+    cand = [g for g in (a, b) if g in GRADES]
+    return min(cand, key=GRADES.index) if cand else ""
 
 
 def excluded(name: str, settings: dict) -> bool:
-    return any(w in name for w in settings["exclude"]["name_contains"])
+    ex = settings["exclude"]
+    return (any(w in name for w in ex["name_contains"]) or any(name.startswith(p) for p in ex.get("prefixes", []))
+            or name in ex.get("names", []))
+
+
+def pick_owner(owners: list[dict], sub_type: str, dept: str, settings: dict) -> dict:
+    """담당 자료(asset_scope)에 세부 유형이 있는 사람 → 부서 이름이 같은 사람 → 부서 별칭이 맞는 사람."""
+    fam = settings.get("owners", {}).get("scope_family", {})
+    for kind in ([sub_type] + fam.get(sub_type, [])) if sub_type else []:
+        hit = [o for o in owners if kind in str(o.get("asset_scope") or "")]
+        if hit:
+            return hit[0]
+    same = [o for o in owners if o.get("owner_dept") == dept]
+    if same:
+        return same[0]
+    for alias in settings.get("owners", {}).get("dept_aliases", {}).get(dept, []):
+        hit = [o for o in owners if squash(alias) in squash(o.get("owner_dept"))]
+        if hit:
+            return hit[0]
+    return {}
 
 
 def person_name(name: str) -> str:
@@ -59,11 +94,14 @@ def person_name(name: str) -> str:
     return ""
 
 
-def base_name(name: str, settings: dict) -> str:
-    """중복 판정용 이름: 괄호 안 · 판 표시(최종 · 수정 · v2 …)를 지운 이름."""
+def base_name(name: str, settings: dict, sub_type: str = "") -> str:
+    """중복 판정용 이름: 괄호 안 · 판 표시(최종 · 수정 · v2 …)를 지운 이름. 고쳐 쓰는 문서는 연도 · 날짜도 판 표시로 본다."""
     dup = settings["duplicate"]
     s = re.sub(r"\([^)]*\)|\[[^\]]*\]", "", stem(name))
-    for pat in dup["version_patterns"]:
+    pats = list(dup["version_patterns"])
+    if sub_type in dup.get("date_as_version", []):
+        pats += dup.get("date_patterns", [])
+    for pat in pats:
         s = re.sub(pat, "", s)
     for w in sorted(dup["version_words"], key=len, reverse=True):
         s = s.replace(w, "")
@@ -101,17 +139,22 @@ def draft_rows(files: list[dict], facts: dict, owners: list[dict], settings: dic
             continue
         fact = facts.get(path) if isinstance(facts, dict) else None
         fact = _clean_fact(fact)
-        rule, word = classify(name, folder, settings)
+        rule, word, by_folder = classify(name, folder, settings)
+        auto = ["파일 이름이 아니라 폴더 이름으로 분류함 — 세부 유형이 맞는지 확인"] if by_folder else []
         if rule is None:
             todo.append(path)
-            rule, word = {"prefix": "ETC", "sub_type": "", "doc_type": "", "grade": "T3", "owner_dept": "",
+            # 분류 못 한 파일은 사람이 등급을 정할 때까지 숨긴다(파일명 · 링크를 내보내지 않고 LLM 입력 불가)
+            rule, word = {"prefix": "ETC", "sub_type": "", "doc_type": "", "grade": "", "owner_dept": "",
                           "route": "보유", "cycle": "수시"}, ""
-        grade = fact.get("grade") or rule["grade"]
-        policy = settings["grade_policy"][grade]
-        owner = next((o for o in owners if o.get("owner_dept") == rule["owner_dept"]), {})
+            auto.append("분류하지 못함 — 세부 유형 · 등급을 정해 주세요. 그때까지 파일명 · 링크를 숨김")
+        grade = fact.get("grade") or stricter(rule["grade"], folder_grade(folder))
+        if grade and grade != rule["grade"] and grade == folder_grade(folder):
+            auto.append(f"폴더({grade}) 등급이 문서 종류 등급보다 엄격해 폴더 등급을 씀")
+        policy = settings["grade_policy"].get(grade) or {"list_visible": "N", "llm_input": "불가", "location": "folder"}
+        owner = pick_owner(owners, rule["sub_type"], rule["owner_dept"], settings)
         link = f.get("link") if isinstance(f.get("link"), str) else ""
         rows.append({
-            "asset_id": "", "_prefix": rule["prefix"], "_base": base_name(name, settings),
+            "asset_id": "", "_prefix": rule["prefix"], "_base": base_name(name, settings, rule["sub_type"]),
             "_modified": iso(f.get("modified")), "_sort": (iso(fact.get("ref_date")) or iso(f.get("modified")) or "0000", name),
             "asset_name": fact.get("asset_name") or general_name(rule, word, name, grade),
             "file_name": name if policy["list_visible"] == "Y" else "",
@@ -125,7 +168,7 @@ def draft_rows(files: list[dict], facts: dict, owners: list[dict], settings: dic
             "location": (link or path) if policy["location"] == "link" else folder,
             "list_visible": policy["list_visible"], "llm_input": policy["llm_input"],
             "reg_method": "Agent", "updated_at": today.isoformat(), "note": fact.get("note", ""), "row_key": row_key(path),
-            "_auto": [], "_new": True,
+            "_auto": auto, "_new": True,
         })
     return rows, todo, skipped
 
@@ -177,7 +220,7 @@ def decide_latest(group: list[dict]):
         _set(r, "is_latest", "N")
         r["_auto"].append(f"이전 판. {'최신본 후보는' if unsure else '최신본은'} {latest['asset_id']}"
                           + ("(기준일이 없어 수정일로 봄)" if not r.get("ref_date") else ""))
-    chain = sorted(older, key=_when) + ([] if unsure else [latest])
+    chain = sorted(older, key=lambda r: (_when(r), r["asset_id"])) + ([] if unsure else [latest])   # 같은 날이면 번호 순(입력 순서와 무관하게)
     for prev, cur in zip(chain, chain[1:]):
         if not cur.get("supersedes"):
             _set(cur, "supersedes", prev["asset_id"])

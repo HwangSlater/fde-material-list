@@ -32,6 +32,17 @@ def build(settings: dict, assets: list[dict], facts: dict, existing: list[dict],
         out.append(row)
     known = {s["key"] for s in settings["company"]["keys"]}
     out += [r for k, r in old.items() if k not in known]     # 사람이 더한 줄은 그대로
+    for key, fact in (facts.items() if isinstance(facts, dict) else []):
+        if key in known or key in old or not isinstance(key, str):
+            continue                                       # 설정에 없는 회사 값도 버리지 않고 줄로 남김
+        row = {"key": key, "label": key, "value": UNKNOWN, "status": UNKNOWN, "source_asset_id": "", "checked_at": "", "checked_by": "", "note": ""}
+        if isinstance(fact, list):
+            pick = precedence.choose(fact, assets)
+            row.update(value=pick["value"] or UNKNOWN, source_asset_id=pick["source_asset_id"], note=pick["note"],
+                       status="미확인" if pick["conflict"] or not pick["value"] else "확인")
+        elif isinstance(fact, dict):
+            row.update({k: v for k, v in fact.items() if k in FIELDS and v not in (None, "")})
+        out.append(row)
     return out
 
 

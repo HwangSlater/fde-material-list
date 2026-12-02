@@ -30,7 +30,7 @@ def _refresh_standard(rows, owners, settings):
         s = None if r.get("row_key") else specs.get(squash(r.get("asset_name")))
         if not s:
             continue
-        owner = next((o for o in owners if o.get("owner_dept") == s["owner_dept"]), {})
+        owner = assets.pick_owner(owners, s["sub_type"], s["owner_dept"], settings)
         want = {**{k: v for k, v in s.items() if k not in ("prefix", "lead", "asset_name")},
                 "lead_time_days": s["lead"] if "lead" in s else assets.lead_days(s["sub_type"], s["supply_route"], settings),
                 "owner_name": owner.get("owner_name", ""), "owner_chat_email": owner.get("chat_email", "")}
@@ -47,7 +47,7 @@ def _standard_rows(rows, owners, settings, today):
                                                    r.get("sub_type") == s["sub_type"] for r in rows):
             continue
         policy = settings["grade_policy"][s["grade"]]
-        owner = next((o for o in owners if o.get("owner_dept") == s["owner_dept"]), {})
+        owner = assets.pick_owner(owners, s["sub_type"], s["owner_dept"], settings)
         out.append({**{f: "" for f in assets.FIELDS}, **{k: v for k, v in s.items() if k not in ("prefix", "lead")},
                     "_prefix": s["prefix"], "_sort": ("0000", s["asset_name"]), "_auto": [], "_new": True,
                     "owner_name": owner.get("owner_name", ""), "owner_chat_email": owner.get("chat_email", ""),
@@ -148,6 +148,7 @@ def main(argv=None) -> int:
         "실적": len(perfs), "실적 불일치 · 이상치": [p["perf_id"] for p in perfs if p.get("conflict_flag") == "Y"],
         "사업 유형 채울 실적": perf_todo, "짝 없는 실적증명서": unmatched, "머리줄을 못 찾은 시트": skipped_sheets,
         "회사 현황 미확인": [c["key"] for c in company_rows if c.get("status") in ("미확인", "")],
+        "담당자를 못 붙인 자료": [r["asset_id"] for r in asset_rows if not r.get("owner_name")],
     }
     (a.out / "요약.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False, indent=1))

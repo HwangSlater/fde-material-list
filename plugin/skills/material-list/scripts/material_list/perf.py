@@ -101,7 +101,8 @@ def _same_client(a: str, b: str) -> bool:
 def apply_certs(perfs: list[dict], certs: list[dict], settings: dict) -> list[str]:
     """실적증명서 값 우선(B-7). 다르면 conflict_flag = Y와 무엇이 다른지. 짝을 못 찾은 증명서 ID를 돌려준다."""
     unmatched = []
-    for c in certs:
+    for raw in certs:
+        c = _clean_cert(raw)
         cands = [p for p in perfs if _same_client(p.get("client"), c.get("client"))]
         if len(cands) > 1 and c.get("amount_krw"):
             cands.sort(key=lambda p: abs((p.get("amount_krw") or 0) - c["amount_krw"]))
@@ -123,6 +124,21 @@ def apply_certs(perfs: list[dict], certs: list[dict], settings: dict) -> list[st
         if diffs:
             p.update(conflict_flag="Y", conflict_note="; ".join(diffs) + " → 증명서 값을 씀. 담당자 확인")
     return unmatched
+
+
+def _clean_cert(raw) -> dict:
+    """Claude가 증명서에서 옮긴 값의 모양을 맞춘다. 금액 · 인원 · 시간은 숫자로, 기간은 YYYY-MM으로. 못 읽으면 모르는 것으로."""
+    if not isinstance(raw, dict):
+        return {}
+    c = {"asset_id": str(raw.get("asset_id") or ""), "client": raw.get("client") if isinstance(raw.get("client"), str) else ""}
+    for f in ("amount_krw", "headcount", "hours"):
+        n = to_num(raw.get(f)) if not isinstance(raw.get(f), (list, dict)) else None
+        c[f] = int(n) if n is not None and n == int(n) else n
+    for f in ("start_ym", "end_ym"):
+        c[f] = ym(raw.get(f)) if isinstance(raw.get(f), (str, int)) else ""
+    if raw.get("vat_included") in ("Y", "N"):
+        c["vat_included"] = raw["vat_included"]
+    return c
 
 
 def _close(a, b, gap) -> bool:

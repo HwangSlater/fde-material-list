@@ -54,8 +54,14 @@ def parse_date(value) -> date | None:
 
 
 def iso(value) -> str:
+    """YYYY-MM-DD. 월까지만 적힌 값(「2025-03」 「2025.3」)은 없는 날을 지어내지 않고 YYYY-MM으로 둔다(기준 B-4 예 「2026-11」)."""
     d = parse_date(value)
-    return d.isoformat() if d else ""
+    if not d:
+        return ""
+    text = str(value or "").strip()
+    if isinstance(value, str) and re.fullmatch(r"\d{4}\D+\d{1,2}\D*(월)?", text):
+        return f"{d.year}-{d.month:02d}"
+    return d.isoformat()
 
 
 def ym(value) -> str:

@@ -82,3 +82,25 @@ def test_CSV로_내보낸_지난_문서도_읽음(work):
             w.writerow({**r, "note": "사람 메모" if r["asset_id"] == "CUR-001" else r["note"]})
     _, again, _ = run(work, "out2", existing=d)
     assert next(r for r in again["assets"] if r["asset_id"] == "CUR-001")["note"].startswith("사람 메모")
+
+
+def test_해마다_따로인_자료는_연도가_달라도_중복이_아님(work):
+    """처음부터 끝까지 시험(12/2)에서 찾음: 「커리큘럼_2026개정」은 같은 자료의 새 판, 「상장_2024 · 상장_2025」는 다른 자료."""
+    write(work / "files.json", FILES + [{"path": "회사자료/커리큘럼/커리큘럼_2026개정.xlsx", "modified": "2026-12-01"},
+                                        {"path": "회사자료/인증_수상/상장_경진대회_2024.pdf"}, {"path": "회사자료/인증_수상/상장_경진대회_2025.pdf"}])
+    _, data, s = run(work)
+    groups = [set(g) for g in s["중복 묶음"]]
+    cur = {r["asset_id"] for r in data["assets"] if r["sub_type"] == "커리큘럼"}
+    awards = {r["asset_id"] for r in data["assets"] if r["sub_type"] == "상장"}
+    assert cur in groups and not any(awards & g for g in groups)
+
+
+def test_파일_순서가_달라도_같은_결과(work):
+    import random
+    _, a, _ = run(work, "o1")
+    files = json.loads((work / "files.json").read_text(encoding="utf-8"))
+    random.Random(5).shuffle(files)
+    write(work / "files.json", files)
+    _, b, _ = run(work, "o2")
+    drop = lambda d: [{k: v for k, v in r.items() if k != "updated_at"} for r in d["assets"]]
+    assert drop(a) == drop(b)
