@@ -34,10 +34,22 @@ def by(rows, word):
 def test_분류_못_한_파일은_숨기고_폴더_등급을_따른다(work):
     _, d, s = _go(work)
     scan = next(r for r in d["assets"] if r["location"].startswith("02_자료/T1_증빙"))
-    assert scan["grade"] == "T1" and scan["file_name"] == "" and scan["llm_input"] == "값만"
+    assert scan["grade"] == "T1" and scan["file_name"] == "" and scan["llm_input"] == "불가"
     assert "스캔_20250301" not in json.dumps(d, ensure_ascii=False)
     memo = [r for r in d["assets"] if "메모" in r["asset_name"]]
     assert all(r["file_name"] == "" or "폴더 이름으로 분류" in r["note"] for r in memo)
+
+
+def test_T3_폴더의_분류_못_한_파일도_숨긴다(work):
+    """흐름 페이지 작성 중 발견(12/2): T3_ · T4_ 폴더에서는 폴더 등급을 따라 파일명 · 링크가 나가고 LLM 입력도 허용이던 것."""
+    write(work / "files.json", [{"path": "02_자료/T3_기타/알수없는자료_박과장.zip", "link": "https://example.com/f1"}])
+    write(work / "owners.json", OWNERS)
+    write(work / "facts.json", {"assets": {}, "company": {}})
+    _, d, _ = run(work)
+    r = next(x for x in d["assets"] if x["asset_id"].startswith("ETC"))
+    assert r["grade"] == "T3"
+    assert r["file_name"] == "" and r["llm_input"] == "불가" and r["list_visible"] == "N"
+    assert "example.com/f1" not in json.dumps(d, ensure_ascii=False)
 
 
 def test_영문_이름과_변형_이름도_분류(work):

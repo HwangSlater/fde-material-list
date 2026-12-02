@@ -150,7 +150,9 @@ def draft_rows(files: list[dict], facts: dict, owners: list[dict], settings: dic
         grade = fact.get("grade") or stricter(rule["grade"], folder_grade(folder))
         if grade and grade != rule["grade"] and grade == folder_grade(folder):
             auto.append(f"폴더({grade}) 등급이 문서 종류 등급보다 엄격해 폴더 등급을 씀")
-        policy = settings["grade_policy"].get(grade) or {"list_visible": "N", "llm_input": "불가", "location": "folder"}
+        hidden = {"list_visible": "N", "llm_input": "불가", "location": "folder"}
+        # 분류 못 한 파일은 T3_ · T4_ 폴더에 있어도 사람이 등급을 정할 때까지 숨긴다(폴더 등급은 참고로만 남김)
+        policy = hidden if rule["prefix"] == "ETC" and not fact.get("grade") else (settings["grade_policy"].get(grade) or hidden)
         owner = pick_owner(owners, rule["sub_type"], rule["owner_dept"], settings)
         link = f.get("link") if isinstance(f.get("link"), str) else ""
         rows.append({
