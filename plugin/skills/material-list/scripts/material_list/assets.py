@@ -172,6 +172,7 @@ def draft_rows(files: list[dict], facts: dict, owners: list[dict], settings: dic
         rows.append({
             "asset_id": "", "_prefix": rule["prefix"], "_base": base_name(name, settings, rule["sub_type"]),
             "_modified": iso(f.get("modified")), "_sort": (iso(fact.get("ref_date")) or iso(f.get("modified")) or "0000", name),
+            "_name": name,
             "asset_name": fact.get("asset_name") or general_name(rule, word, name, grade),
             "file_name": name if policy["list_visible"] == "Y" else "",
             "sub_type": rule["sub_type"], "doc_type": rule["doc_type"], "grade": grade,
@@ -218,7 +219,8 @@ def decide_latest(group: list[dict]):
                 r[f] = ""
     ids = ", ".join(r["asset_id"] for r in group)
     marked = [r for r in group if r.get("is_latest") == "Y" and "is_latest" in r.get("_human", ())]
-    latest, unsure = (marked[0], []) if len(marked) == 1 else _pick(group)
+    copies = _copies(group) if not marked else {}
+    latest, unsure = (marked[0], []) if len(marked) == 1 else _pick([r for r in group if id(r) not in copies])
     if latest is None:
         for r in group:
             _set(r, "is_latest", "")
@@ -234,6 +236,9 @@ def decide_latest(group: list[dict]):
     older = [r for r in group if r is not latest and r not in unsure]
     for r in older:
         _set(r, "is_latest", "N")
+        if id(r) in copies:
+            r["_auto"].append(f"「{copies[id(r)]}」의 사본(복사본 · (1) 이름)이라 이전 판으로 둠. 사본에서 고친 내용이 있으면 담당자가 최신본을 바꿔 주세요")
+            continue
         r["_auto"].append(f"이전 판. {'최신본 후보는' if unsure else '최신본은'} {latest['asset_id']}"
                           + ("(기준일이 없어 수정일로 봄)" if not r.get("ref_date") else ""))
     chain = sorted(older, key=lambda r: (_when(r), r["asset_id"])) + ([] if unsure else [latest])   # 같은 날이면 번호 순(입력 순서와 무관하게)
@@ -250,6 +255,24 @@ def _set(r: dict, field: str, value):
 
 def _when(r) -> str:
     return r.get("ref_date") or r.get("_modified") or ""
+
+
+COPY_MARKS = (r"\s*\(\d{1,2}\)(?=\.[^.]+$|$)", r"\s*-\s*복사본(?=\.[^.]+$|$)", r"^사본\s*-\s*", r"^Copy of\s+", r"\s*-\s*Copy(?=\.[^.]+$|$)")
+
+
+def _copies(group) -> dict:
+    """{id(사본 행): 원본 파일명}. 같은 묶음에 「복사본 · (1) · 사본 - 」를 뗀 이름의 원본이 있을 때만 사본으로 본다.
+    사본은 내려받기 · 복사로 수정일만 늦어진 경우가 많아, 수정일로 고르면 사본이 최신본이 됨(12/2 가상 회사 E2E)."""
+    names = {r.get("_name"): r for r in group if r.get("_name")}
+    out = {}
+    for r in group:
+        n = r.get("_name") or ""
+        clean = n
+        for pat in COPY_MARKS:
+            clean = re.sub(pat, "", clean)
+        if clean != n and clean in names and names[clean] is not r:
+            out[id(r)] = clean
+    return out if len(out) < len(group) else {}
 
 
 def _pick(group):

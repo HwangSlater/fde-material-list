@@ -59,3 +59,11 @@ def test_연락처_명단은_T2_보도자료는_T4(name, sub, grade):
     """시험(12/2): 연락처가 든 강사 명단이 T3 폴더에서 파일명과 함께 보이던 것."""
     rule, _, _ = classify(name, "02_자료/T3_커리큘럼·교육자료", S)
     assert rule["sub_type"] == sub and rule["grade"] == grade
+
+
+def test_4대보험_완납증명서는_완납증명():
+    """시험(12/2 E2E): 「4대보험」(4글자)이 「완납」(2글자)보다 길어 인원현황으로 분류되던 것."""
+    rule, _, _ = classify("4대보험 완납증명서_2026.11.pdf", "02_자료/T1_재무·증빙", S)
+    assert rule and rule["sub_type"] == "완납증명"
+    rule, _, _ = classify("인원현황(4대보험)_2026-06.xlsx", "02_자료/T2_인사/인원현황", S)
+    assert rule and rule["sub_type"] == "인원현황"

@@ -20,8 +20,8 @@
 
 ```json
 {"assets": {"<path>": {"ref_date": "2026-11-28", "valid_until": "2026-05-14", "asset_name": "…", "is_latest": "Y", "note": "…", "grade": "T3"}},
- "company": {"employees": {"value": "42", "status": "확인", "source_asset_id": "CO-002", "note": "2025-11 기준"},
-             "credit_grade": [{"value": "B0", "source_asset_id": "PROP-001"}, {"value": "BB0", "source_asset_id": "CERT-005"}]}}
+ "company": {"employees": {"value": "42", "status": "확인", "source_path": "02_자료/T4_회사소개/회사소개서_2025.pdf", "note": "2025-11 기준"},
+             "credit_grade": [{"value": "B0", "source_path": "02_자료/T3_제안서/2025_제안서.hwpx"}, {"value": "BB0", "source_path": "02_자료/T3_실적·인증/신용평가_요약.pdf"}]}}
 ```
 
 - `assets`의 열쇠는 files.json의 path와 같아야 한다.
@@ -36,13 +36,13 @@
 
 ## certs.json — 실적증명서 값 (선택)
 
-`[{"asset_id": "PERF-001", "client": "통신 대기업 B", "start_ym": "2022-11", "end_ym": "2023-08", "amount_krw": 65000000, "vat_included": "N", "headcount": 210, "hours": 40}]`
+`[{"path": "02_자료/T3_실적·인증/실적증명서(통신 대기업 B).pdf", "client": "통신 대기업 B", "start_ym": "2022-11", "end_ym": "2023-08", "amount_krw": 65000000, "vat_included": "N", "headcount": 210, "hours": 40}]`
 
-발주처 이름이 같은 실적 행에 붙인다(여럿이면 금액이 가까운 행). 증명서 값을 쓰고, 엑셀과 다르면 `conflict_flag = Y`와 무엇이 다른지 적는다(B-7, TC-B2).
+`path`는 files.json의 경로다. 프로그램이 이번 실행의 자료 ID로 바꾼다(`asset_id`를 직접 줘도 되지만, 문서 날짜를 넣으면 ID가 바뀔 수 있어 경로가 안전). 발주처 이름이 같은 실적 행에 붙인다(여럿이면 금액이 가까운 행). 증명서 값을 쓰고, 엑셀과 다르면 `conflict_flag = Y`와 무엇이 다른지 적는다(B-7, TC-B2).
 
 ## perf_fill.json — 판단 칸 (선택)
 
-`{"C01": {"project_type": "교육 용역", "scope_tags": ["역량진단(사전·사후)"]}}`. 요약의 「사업 유형 채울 실적」에 있는 perf_id만.
+`{"C01": {"project_type": "교육 용역", "scope_tags": ["역량진단(사전·사후)", "집합 교육"]}}`. 값은 기준 C-2(SKILL.md 6단계 목록) — 05_성과문서와 같은 말. 요약의 「사업 유형 채울 실적」에 있는 perf_id만.
 
 ## 결과
 

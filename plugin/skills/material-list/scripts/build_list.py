@@ -20,7 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from material_list import assets, company, perf, sheet  # noqa: E402
-from material_list.common import read_json, load_settings, squash  # noqa: E402
+from material_list.common import read_json, load_settings, row_key, squash  # noqa: E402
 
 
 def _refresh_standard(rows, owners, settings):
@@ -67,6 +67,22 @@ def _perf_sheets(path: Path) -> dict:
     return {ws.title: list(ws.iter_rows(values_only=True)) for ws in wb}
 
 
+def _by_path(obj, ids: dict):
+    """facts · certs에 자료 ID 대신 파일 경로(path · source_path)를 주면 이번 실행의 자료 ID로 바꾼다.
+    자료 ID는 문서 안 날짜에 따라 첫 실행과 마지막 실행에서 달라질 수 있어, 경로로 적는 것이 안전하다(12/2 가상 회사 E2E)."""
+    if isinstance(obj, list):
+        return [_by_path(x, ids) for x in obj]
+    if not isinstance(obj, dict):
+        return obj
+    out = {k: _by_path(v, ids) for k, v in obj.items()}
+    for key, target in (("path", "asset_id"), ("source_path", "source_asset_id")):
+        if isinstance(out.get(key), str) and out[key].strip():
+            aid = ids.get(row_key(out[key]))
+            if aid:
+                out[target] = aid
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="자료정리문서 만들기")
     ap.add_argument("--files", type=Path, required=True)
@@ -108,9 +124,10 @@ def main(argv=None) -> int:
     for g in groups:
         assets.decide_latest(g)
     asset_rows = assets.finish(merged, today)
+    ids = {r.get("row_key"): r.get("asset_id") for r in asset_rows}
 
     # 2) 회사 현황
-    company_rows = company.build(settings, asset_rows, facts.get("company", {}), old["company"], today)
+    company_rows = company.build(settings, asset_rows, _by_path(facts.get("company", {}), ids), old["company"], today)
 
     # 3) 실적 Master
     perfs = []
@@ -118,7 +135,7 @@ def main(argv=None) -> int:
         perfs += perf.read_sheets(_perf_sheets(p), settings, p.name)
     skipped_sheets = [p.pop("_skip_sheet") for p in perfs if "_skip_sheet" in p]
     perfs = [p for p in perfs if p]
-    certs = read_json(a.certs, []) if a.certs else []
+    certs = _by_path(read_json(a.certs, []) if a.certs else [], ids)
     unmatched = perf.apply_certs(perfs, [c for c in certs if isinstance(c, dict)] if isinstance(certs, list) else [], settings)
     perf.mark_duplicates_and_outliers(perfs, settings)
     fill = read_json(a.perf_fill, {}) if a.perf_fill else {}
