@@ -34,7 +34,21 @@ LABELS = {  # 칸 설명 탭: 필드 → (한국어, 넣는 값)
 CHOICES = {"grade": "T1,T2,T3,T4", "doc_type": "D1,D2,D3,D4", "is_latest": "Y,N", "list_visible": "Y,N",
            "supply_route": "보유,내부 발급,외부 발급,신규 작성", "llm_input": "허용,값만,불가", "reg_method": "Agent,직접 기입",
            "update_cycle": "수시,주 1회,월 1회,입사 시,건별,연 1회"}
-WIDTH = {"asset_name": 34, "file_name": 28, "location": 34, "note": 60, "owner_chat_email": 22}
+WIDTH_MAX = {"asset_name": 40, "file_name": 40, "location": 36, "note": 70, "conflict_note": 50, "asset_scope": 40}
+WIDTH_CAP = 30          # 위에 없는 칸의 최대 너비(그보다 긴 값은 줄바꿈)
+
+
+def _disp(v) -> int:
+    """화면 폭: 한글 · 전각은 2칸, 나머지 1칸. 여러 줄이면 가장 긴 줄."""
+    import unicodedata
+    return max((sum(2 if unicodedata.east_asian_width(ch) in "WF" else 1 for ch in line)
+                for line in str(v).splitlines() or [""]), default=0)
+
+
+def _width(field: str, values) -> float:
+    """값 길이로 너비를 정한다(머리글 영어 이름 길이로만 정해 한글 값이 잘리던 것, 12/3 Desktop E2E)."""
+    longest = max([_disp(field)] + [_disp(v) for v in values if v not in (None, "")])
+    return min(max(8, longest + 2), WIDTH_MAX.get(field, WIDTH_CAP))
 OWNER_FIELDS = ["owner_dept", "owner_name", "role", "chat_email", "asset_scope", "backup_name", "backup_email"]
 
 
@@ -56,7 +70,7 @@ def _tab(wb, title, fields, rows, human=(), choices=None):
         ws.append([_safe(r.get(f)) for f in fields])
     for i, f in enumerate(fields, 1):
         letter = ws.cell(1, i).column_letter
-        ws.column_dimensions[letter].width = WIDTH.get(f, max(10, len(f) + 2))
+        ws.column_dimensions[letter].width = _width(f, [r.get(f) for r in rows[:500]])
         if f in ("row_key", "auto_values"):
             ws.column_dimensions[letter].hidden = True
         if choices and f in choices:
